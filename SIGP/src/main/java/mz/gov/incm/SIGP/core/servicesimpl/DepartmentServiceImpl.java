@@ -27,8 +27,17 @@ public class DepartmentServiceImpl
     }
 
     @Override
-    public DepartmentDTO create(DepartmentDTO dto) {
+    protected void setEntityId(Department entity, Long id) {
+        entity.setDepartmentId(id);
+    }
 
+    @Override
+    protected String getEntityName() {
+        return "Department";
+    }
+
+    @Override
+    public DepartmentDTO create(DepartmentDTO dto) {
         if (repository.existsByCode(dto.code())) {
             throw new RuntimeException("Department code already exists");
         }
@@ -48,11 +57,14 @@ public class DepartmentServiceImpl
 
     @Override
     public DepartmentDTO update(Long id, DepartmentDTO dto) {
-
         Department department = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Department not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
 
+        if (!department.getCode().equals(dto.code()) && repository.existsByCode(dto.code())) {
+            throw new RuntimeException("Department code already exists");
+        }
+
+        setEntityId(department, id);
         department.setName(dto.name());
         department.setCode(dto.code());
         department.setActive(dto.active());
@@ -64,11 +76,6 @@ public class DepartmentServiceImpl
 
     @Override
     public void delete(Long id) {
-
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Department not found");
-        }
-
-        repository.deleteById(id);
+        super.delete(id);
     }
 }

@@ -8,7 +8,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.0.3</version>
+		<version>3.4.4</version>
 		<relativePath/>
 	</parent>
 
@@ -28,7 +28,7 @@
 		<!-- SPRING WEB -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
+			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
 		<!-- SPRING DATA JPA -->
@@ -76,9 +76,6 @@
 				<configuration>
 					<source>21</source>
 					<target>21</target>
-					<compilerArgs>
-						--enable-preview
-					</compilerArgs>
 					<annotationProcessorPaths>
 						<path>
 							<groupId>org.projectlombok</groupId>

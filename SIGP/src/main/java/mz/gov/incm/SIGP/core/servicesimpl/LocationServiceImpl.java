@@ -35,8 +35,12 @@ public class LocationServiceImpl
     }
 
     @Override
-    public LocationDTO create(LocationDTO dto) {
+    protected String getEntityName() {
+        return "Location";
+    }
 
+    @Override
+    public LocationDTO create(LocationDTO dto) {
         if (repository.existsByCode(dto.code())) {
             throw new RuntimeException("Location code already exists");
         }
@@ -46,15 +50,14 @@ public class LocationServiceImpl
 
     @Override
     public LocationDTO update(Long id, LocationDTO dto) {
-
         Location location = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Location not found"));
 
-        if (!location.getCode().equals(dto.code()) &&
-                repository.existsByCode(dto.code())) {
+        if (!location.getCode().equals(dto.code()) && repository.existsByCode(dto.code())) {
             throw new RuntimeException("Location code already exists");
         }
 
+        setEntityId(location, id);
         location.setName(dto.name());
         location.setCode(dto.code());
         location.setActive(dto.active());
@@ -69,5 +72,10 @@ public class LocationServiceImpl
         Location updated = repository.save(location);
 
         return mapper.toDTO(updated);
+    }
+
+    @Override
+    public void delete(Long id) {
+        super.delete(id);
     }
 }

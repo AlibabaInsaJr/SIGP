@@ -3,6 +3,7 @@ package mz.gov.incm.SIGP.core.servicesimpl;
 import mz.gov.incm.SIGP.core.base.BaseServiceImpl;
 import mz.gov.incm.SIGP.core.dto.UserDTO;
 import mz.gov.incm.SIGP.core.entities.User;
+import mz.gov.incm.SIGP.core.exception.ResourceNotFoundException;
 import mz.gov.incm.SIGP.core.mapper.UserMapper;
 import mz.gov.incm.SIGP.core.repository.DepartmentRepository;
 import mz.gov.incm.SIGP.core.repository.UserRepository;
@@ -33,35 +34,44 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserDTO, Long>
         entity.setUserId(id);
     }
 
-    // 🔥 CREATE
+    @Override
+    protected String getEntityName() {
+        return "User";
+    }
+
     @Override
     public UserDTO create(UserDTO dto) {
+        if (repository.existsByEmail(dto.email())) {
+            throw new RuntimeException("User email already exists");
+        }
+
         return super.create(dto);
     }
 
-    // 🔥 FIND ALL
     @Override
     public List<UserDTO> findAll() {
         return super.findAll();
     }
 
-    // 🔥 FIND BY ID
     @Override
     public UserDTO findById(Long id) {
         return super.findById(id);
     }
 
-    // 🔥 UPDATE (CORRIGIDO)
     @Override
     public UserDTO update(Long id, UserDTO dto) {
-
         User user = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        if (!user.getEmail().equals(dto.email()) && repository.existsByEmail(dto.email())) {
+            throw new RuntimeException("User email already exists");
+        }
+
+        setEntityId(user, id);
         user.setName(dto.name());
         user.setEmail(dto.email());
 
-        if (dto.password() != null) {
+        if (dto.password() != null && !dto.password().isBlank()) {
             user.setPassword(dto.password());
         }
 
@@ -71,7 +81,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserDTO, Long>
         if (dto.departmentId() != null) {
             user.setDepartment(
                     departmentRepository.findById(dto.departmentId())
-                            .orElseThrow(() -> new RuntimeException("Department not found"))
+                            .orElseThrow(() -> new ResourceNotFoundException("Department not found"))
             );
         }
 
@@ -80,7 +90,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserDTO, Long>
         return mapper.toDTO(saved);
     }
 
-    // 🔥 DELETE
     @Override
     public void delete(Long id) {
         super.delete(id);

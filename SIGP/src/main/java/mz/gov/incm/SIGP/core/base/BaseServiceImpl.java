@@ -1,5 +1,6 @@
 package mz.gov.incm.SIGP.core.base;
 
+import mz.gov.incm.SIGP.core.exception.ResourceNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -16,8 +17,9 @@ public abstract class BaseServiceImpl<E, D, ID> {
         this.mapper = mapper;
     }
 
-    // 🔥 CORRIGIDO (GENÉRICO)
     protected abstract void setEntityId(E entity, ID id);
+
+    protected abstract String getEntityName();
 
     public D create(D dto) {
         E entity = mapper.toEntity(dto);
@@ -34,11 +36,15 @@ public abstract class BaseServiceImpl<E, D, ID> {
 
     public D findById(ID id) {
         E entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Entity not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(getEntityName() + " not found"));
         return mapper.toDTO(entity);
     }
 
     public void delete(ID id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException(getEntityName() + " not found");
+        }
+
         repository.deleteById(id);
     }
 }
